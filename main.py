@@ -41,6 +41,16 @@ def main() -> None:
     os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
     with open(OUTPUT_PATH, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
+    # Verify the write round-trips exactly: the scorer reads this file,
+    # so a short or altered write must fail loudly instead of entering
+    # a truncated sentence.
+    with open(OUTPUT_PATH, "r", encoding="utf-8", newline="\n") as f:
+        written = f.read()
+    if written != text:
+        raise ValueError(
+            f"round-trip mismatch: wrote {len(text)} chars, "
+            f"read back {len(written)} chars"
+        )
     print(f"wrote {len(text)} chars to {OUTPUT_PATH}")
 
 
